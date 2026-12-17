@@ -1,1 +1,313 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Dashboard</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #15191f;
+  color: #f1f3f5;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+  padding: 34px;
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #303741;
+  padding-bottom: 18px;
+  color: #929ba8;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 55px 0 45px;
+  gap: 20px;
+}
+
+.time {
+  font-size: clamp(68px, 13vw, 124px);
+  font-weight: 300;
+  letter-spacing: -5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.date {
+  color: #a1aab7;
+  font-size: 20px;
+  margin-top: 15px;
+}
+
+.weather {
+  text-align: right;
+  min-width: 180px;
+}
+
+.weather-icon {
+  font-size: 55px;
+  margin-bottom: 5px;
+}
+
+.temperature {
+  font-size: 66px;
+  font-weight: 300;
+  letter-spacing: -3px;
+}
+
+.condition {
+  color: #a1aab7;
+  font-size: 17px;
+  margin-top: 5px;
+}
+
+.highlow {
+  color: #768393;
+  font-size: 15px;
+  margin-top: 12px;
+}
+
+.details {
+  display: flex;
+  gap: 40px;
+  padding: 22px 0;
+  border-top: 1px solid #303741;
+  border-bottom: 1px solid #303741;
+  color: #a1aab7;
+  font-size: 15px;
+}
+
+.details strong {
+  display: block;
+  color: #f1f3f5;
+  font-size: 21px;
+  font-weight: 400;
+  margin-top: 8px;
+}
+
+.section-title {
+  color: #929ba8;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 34px 0 20px;
+}
+
+.forecast {
+  display: flex;
+  gap: 12px;
+}
+
+.day {
+  flex: 1;
+  background: #20262e;
+  border-radius: 12px;
+  padding: 22px 12px;
+  text-align: center;
+}
+
+.day-name {
+  color: #a1aab7;
+  font-size: 14px;
+}
+
+.day-icon {
+  font-size: 30px;
+  margin: 14px 0;
+}
+
+.day-temp {
+  font-size: 17px;
+}
+
+.day-temp span {
+  color: #8793a1;
+  margin-left: 6px;
+}
+
+.status {
+  color: #697585;
+  font-size: 12px;
+  margin-top: 30px;
+}
+
+@media (max-width: 600px) {
+  body { padding: 22px; }
+  .main { padding: 40px 0 30px; }
+  .time { letter-spacing: -3px; }
+  .details { gap: 18px; }
+  .day { padding: 16px 5px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <span>HOME / DASHBOARD</span>
+  <span>PORTLAND, MAINE</span>
+</header>
+
+<div class="main">
+  <div>
+    <div class="time" id="clock">--:--</div>
+    <div class="date" id="date">Loading...</div>
+  </div>
+
+  <div class="weather">
+    <div class="weather-icon" id="icon">–</div>
+    <div class="temperature" id="temp">--°</div>
+    <div class="condition" id="condition">Loading weather</div>
+    <div class="highlow" id="highlow">--° / --°</div>
+  </div>
+</div>
+
+<div class="details">
+  <div>FEELS LIKE<strong id="feels">--°</strong></div>
+  <div>WIND<strong id="wind">-- mph</strong></div>
+  <div>HUMIDITY<strong id="humidity">--%</strong></div>
+</div>
+
+<div class="section-title">3 DAY FORECAST</div>
+<div class="forecast" id="forecast">
+  <div class="day">Loading...</div>
+  <div class="day">Loading...</div>
+  <div class="day">Loading...</div>
+</div>
+
+<div class="status" id="status">Connecting to weather service...</div>
+
+</div>
+
+<script>
+function updateClock() {
+  var now = new Date();
+
+  document.getElementById("clock").textContent =
+    now.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true
+    }).replace(" AM","").replace(" PM","");
+
+  document.getElementById("date").textContent =
+    now.toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric"
+    });
+}
+
+function weatherInfo(code) {
+  if (code === 0) return ["☀️", "Clear sky"];
+  if (code <= 2) return ["🌤️", "Partly cloudy"];
+  if (code === 3) return ["☁️", "Overcast"];
+  if (code <= 48) return ["🌫️", "Fog"];
+  if (code <= 57) return ["🌧️", "Drizzle"];
+  if (code <= 67) return ["🌧️", "Rain"];
+  if (code <= 77) return ["❄️", "Snow"];
+  if (code <= 82) return ["🌦️", "Showers"];
+  if (code <= 86) return ["🌨️", "Snow showers"];
+  return ["⛈️", "Thunderstorms"];
+}
+
+function loadWeather() {
+  var url =
+    "https://api.open-meteo.com/v1/forecast" +
+    "?latitude=43.6591&longitude=-70.2568" +
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
+    "&temperature_unit=fahrenheit&wind_speed_unit=mph" +
+    "&timezone=America%2FNew_York&forecast_days=4";
+
+  fetch(url)
+    .then(function(response) {
+      if (!response.ok) throw new Error("Weather unavailable");
+      return response.json();
+    })
+    .then(function(data) {
+      var c = data.current;
+      var d = data.daily;
+      var info = weatherInfo(c.weather_code);
+
+      document.getElementById("temp").textContent =
+        Math.round(c.temperature_2m) + "°";
+
+      document.getElementById("icon").textContent = info[0];
+      document.getElementById("condition").textContent = info[1];
+
+      document.getElementById("highlow").textContent =
+        Math.round(d.temperature_2m_max[0]) + "° / " +
+        Math.round(d.temperature_2m_min[0]) + "°";
+
+      document.getElementById("feels").textContent =
+        Math.round(c.apparent_temperature) + "°";
+
+      document.getElementById("wind").textContent =
+        Math.round(c.wind_speed_10m) + " mph";
+
+      document.getElementById("humidity").textContent =
+        c.relative_humidity_2m + "%";
+
+      var forecastHTML = "";
+
+      for (var i = 1; i <= 3; i++) {
+        var day = new Date(d.time[i] + "T12:00:00");
+        var dayName = day.toLocaleDateString("en-US", {
+          weekday: "short"
+        });
+        var dayInfo = weatherInfo(d.weather_code[i]);
+
+        forecastHTML +=
+          '<div class="day">' +
+          '<div class="day-name">' + dayName + '</div>' +
+          '<div class="day-icon">' + dayInfo[0] + '</div>' +
+          '<div class="day-temp">' +
+          Math.round(d.temperature_2m_max[i]) + '°' +
+          '<span>' + Math.round(d.temperature_2m_min[i]) + '°</span>' +
+          '</div></div>';
+      }
+
+      document.getElementById("forecast").innerHTML = forecastHTML;
+
+      document.getElementById("status").textContent =
+        "Weather updated " +
+        new Date().toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit"
+        }) + " · Portland, Maine";
+    })
+    .catch(function() {
+      document.getElementById("status").textContent =
+        "Weather unavailable · Check your internet connection";
+    });
+}
+
+updateClock();
+loadWeather();
+
+setInterval(updateClock, 1000);
+setInterval(loadWeather, 15 * 60 * 1000);
+</script>
+</body>
+</html>
+
